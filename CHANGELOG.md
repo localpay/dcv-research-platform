@@ -7,7 +7,8 @@
 - Validation Matrix GET: per-candidate staleness, bounded inline rebuild (intermittent 503).
 - FDIC cadence floor + end-of-pass re-ranking (hourly loop); empty collect scans no longer audited.
 - Progress report regenerated when older than REPORT_MAX_AGE_HOURS even with a busy queue.
-- Optional WORKER_HEAVY_COMPUTE for Workers Paid. Migration 0039. 383/383 tests.
+- GitHub Actions runner: 840 s / 30 jobs / 900 D1 calls per run (was 240/5/220), workflow timeout 20 min, tunable via repo Variables.
+- Optional WORKER_HEAVY_COMPUTE for Workers Paid. Migration 0039. 384/384 tests.
 
 ## v0.10.9
 - Rebuild `project_cycle_stats` from authoritative candidate/run tables to repair legacy counter drift.

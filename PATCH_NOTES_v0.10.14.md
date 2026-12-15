@@ -23,7 +23,9 @@
 7. **Matrix 503**: 후보별로 SQL에서 신선도를 판정한다. 요청당 최대 `MATRIX_INLINE_REFRESH`(기본 40)개만 재계산하고 응답의 `refresh_pending`으로 남은 수를 알린다.
 8. **FDIC**: kind별 cadence 하한(financials 7일, SOD 30일), 패스 종료 시에만 재순위 계산, 빈 수집에는 감사 로그를 남기지 않는다. 마이그레이션 0039가 기존 행의 cadence를 교정한다.
 9. **보고서 기아**: 최신 보고서가 `REPORT_MAX_AGE_HOURS`(기본 12시간)보다 오래되면 계산 작업이 대기 중이어도 진행 체크포인트 보고서를 생성한다.
-10. **선택: Worker 무거운 계산** `WORKER_HEAVY_COMPUTE=true`: Workers **Paid** 플랜일 때만 켠다. Free(10 ms CPU)에서는 실패한다. Actions 병목을 없앤다.
+10. **GitHub Actions 처리량 확대**: 실행 1회당 한도를 240초·5건·D1 호출 220회에서 840초·30건·900회로 늘렸다. 워크플로 timeout은 8분에서 20분으로 늘렸다. D1 호출 간격(1.25초)과 429 백오프는 그대로이고, 대기열이 비면 바로 종료한다. 저장소 Settings → Secrets and variables → Actions → **Variables**의 `DCV_RUNNER_SECONDS`·`DCV_RUNNER_MAX_JOBS`·`DCV_RUNNER_MAX_CALLS`로 조정할 수 있다. 
+    - 비공개 저장소라면 주의한다. 밀린 작업이 있는 동안에는 실행이 거의 끊김 없이 이어져 하루 최대 약 1,400분을 쓸 수 있다(무료 2,000분/월). 필요하면 `DCV_RUNNER_SECONDS`를 낮추거나, 밀린 작업이 해소된 뒤 cron 간격을 `*/15`로 늘린다. 공개 저장소는 Actions 시간 제한이 없다.
+11. **선택: Worker 무거운 계산** `WORKER_HEAVY_COMPUTE=true`: Workers **Paid** 플랜일 때만 켠다. Free(10 ms CPU)에서는 실패한다. Actions 병목을 없앤다.
 
 ## 3. 배포
 1. 마이그레이션: `npm run db:migrate:remote` (0039 추가 전용, 데이터 삭제 없음). Actions 워크플로도 자동 적용한다.
@@ -38,6 +40,6 @@
 - **e나라도움 522**: Cloudflare → apis.data.go.kr 연결 시간 초과(외부)이다. 기존 이어받기(partial:resume_next_page)를 유지한다. Case B 맥락 데이터이며 후보 검증 판정에는 쓰이지 않는다.
 
 ## 5. 테스트
-- 전체 383/383 통과(기존 372 + 신규 11, `tests/v0114_pipeline_unstick.test.mjs`).
+- 전체 384/384 통과(기존 372 + 신규 12, `tests/v0114_pipeline_unstick.test.mjs`).
 - 신규 end-to-end 테스트는 원본 코드에서 실패한다(후보 12개 영구 정지). 패치 후에는 G3 PASS까지 진행한다.
 - 운영 D1에서의 동작, Actions 처리량, 외부 API는 로컬에서 검증하지 않았다.

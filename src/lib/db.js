@@ -1,4 +1,5 @@
 import { nowIso, uid } from './util.js';
+import { dispatchGithubActionsIfNeeded } from './github_dispatch.js';
 
 export async function one(db, sql, binds = []) { return db.prepare(sql).bind(...binds).first(); }
 export async function all(db, sql, binds = []) { const r = await db.prepare(sql).bind(...binds).all(); return r.results || []; }
@@ -10,12 +11,49 @@ export async function audit(env, projectId, actor, action, entityType=null, enti
 }
 
 const MAX_QUEUE_DELAY = 43200;   // Cloudflare Queues delaySeconds 상한(12시간)
+
+// Hybrid executor lanes. v0.7.4 uses an aggressive fast-path: D1/state orchestration
+// runs on Worker, heavy statistical/network work remains on GitHub Actions. Shared-fast
+// transition jobs may be claimed by either runtime; the atomic status update prevents duplicates.
+export const WORKER_FAST_JOB_TYPES = Object.freeze(['measure_project','seed_candidates']);
+export const SHARED_FAST_JOB_TYPES = Object.freeze(['advance_project','recompute_project','finalize_recompute','approve_project']);
+const WORKER_FAST_SET = new Set(WORKER_FAST_JOB_TYPES);
+const SHARED_FAST_SET = new Set(SHARED_FAST_JOB_TYPES);
+export function jobExecutionLane(type){
+  const t=String(type);
+  if(WORKER_FAST_SET.has(t)) return 'worker-fast';
+  if(SHARED_FAST_SET.has(t)) return 'shared-fast';
+  return 'github-heavy';
+}
+function runtimeLane(env){
+  const mode=String(env.COMPUTE_EXECUTOR||'cloudflare');
+  if(mode==='hybrid') return env.EXTERNAL_RUNTIME==='github-actions'?'github-hybrid':'worker-hybrid';
+  if(mode==='github-actions') return env.EXTERNAL_RUNTIME==='github-actions'?'all':'none';
+  return 'all';
+}
+function laneSqlFor(lane){
+  const workerOnly=WORKER_FAST_JOB_TYPES.map(x=>`'${x}'`).join(',');
+  const shared=SHARED_FAST_JOB_TYPES.map(x=>`'${x}'`).join(',');
+  if(lane==='worker-hybrid') return ` AND type IN (${workerOnly},${shared})`;
+  if(lane==='github-hybrid') return ` AND type NOT IN (${workerOnly})`;
+  return '';
+}
 async function sendWake(env, bodies, delaySeconds=0) {
-  if (env.COMPUTE_EXECUTOR==='github-actions' || !env.CDRS_QUEUE || !bodies.length) return;
+  if (!bodies.length) return;
+  // Hybrid heavy jobs wake GitHub immediately. GitHub cron remains only a fallback.
+  // Cooldown + active-runner lease inside the dispatcher prevents dispatch storms.
+  if(env.COMPUTE_EXECUTOR==='hybrid' && env.EXTERNAL_RUNTIME!=='github-actions' && delaySeconds<=0 && bodies.some(b=>jobExecutionLane(b.type)==='github-heavy')){
+    // Successful enqueue is itself proof that due heavy work exists; pass a hint so
+    // the dispatcher does not perform a redundant read-after-write queue query.
+    try{ await dispatchGithubActionsIfNeeded(env,{reason:'heavy_job_enqueued',heavyHint:true}); }catch(_){}
+  }
+  if (env.COMPUTE_EXECUTOR==='github-actions' || !env.CDRS_QUEUE) return;
+  const wakeBodies=env.COMPUTE_EXECUTOR==='hybrid'?bodies.filter(b=>jobExecutionLane(b.type)!=='github-heavy'):bodies;
+  if(!wakeBodies.length)return;
   const opts = delaySeconds > 0 ? { delaySeconds: Math.min(MAX_QUEUE_DELAY, Math.ceil(delaySeconds)) } : undefined;
   try {
-    if (bodies.length === 1) await env.CDRS_QUEUE.send(bodies[0], opts);
-    else for (let i=0;i<bodies.length;i+=100) await env.CDRS_QUEUE.sendBatch(bodies.slice(i,i+100).map(body=>({body})), opts);
+    if (wakeBodies.length === 1) await env.CDRS_QUEUE.send(wakeBodies[0], opts);
+    else for (let i=0;i<wakeBodies.length;i+=100) await env.CDRS_QUEUE.sendBatch(wakeBodies.slice(i,i+100).map(body=>({body})), opts);
   } catch (_) {}
 }
 
@@ -46,13 +84,14 @@ export async function enqueueOnce(env, projectId, type, payload={}, priority=100
   return id;
 }
 
-let lastStaleSweep = 0;
+const staleSweeps = new WeakMap();
 export async function recoverStaleJobs(env, minutes=8) {
   // A Worker killed by a resource limit never reaches finishJob, leaving the job 'running' forever.
-  if (Date.now()-lastStaleSweep < 120000) return;   // 큐 메시지마다가 아니라 isolate 당 2분에 1회만 점검
-  lastStaleSweep = Date.now();
+  if (Date.now()-(staleSweeps.get(env.DB)||0) < 120000) return;   // 큐 메시지마다가 아니라 isolate 당 2분에 1회만 점검
+
   const cutoff = new Date(Date.now()-minutes*60000).toISOString();
-  await run(env.DB, `UPDATE jobs SET status=CASE WHEN attempts>=max_attempts THEN 'failed' ELSE 'queued' END, locked_at=NULL, run_after=?, last_error='stale_lock_recovered: lease expired; termination cause unverified', updated_at=? WHERE status='running' AND locked_at IS NOT NULL AND locked_at<?`, [nowIso(), nowIso(), cutoff]);
+  await run(env.DB, `UPDATE jobs SET status=CASE WHEN attempts>=max_attempts THEN 'failed' ELSE 'queued' END, locked_at=NULL, run_after=?, last_error='stale_lock_recovered', updated_at=? WHERE status='running' AND locked_at IS NOT NULL AND locked_at<?`, [nowIso(), nowIso(), cutoff]);
+  staleSweeps.set(env.DB,Date.now());
 }
 
 export async function enqueueMany(env, projectId, type, payloads=[], priority=100) {
@@ -70,35 +109,61 @@ export async function enqueueMany(env, projectId, type, payloads=[], priority=10
 
 export async function claimJobs(env, limit=4) {
   await recoverStaleJobs(env);
+  const lane=runtimeLane(env); if(lane==='none')return [];
   const remaining=env.EXTERNAL_RUNTIME==='github-actions'&&typeof env.DB.remaining==='number'?env.DB.remaining:1000000;
-  // An oversized collector must not block smaller compute jobs behind it.
-  const jobs = await all(env.DB, `SELECT * FROM jobs WHERE status='queued' AND run_after<=?
+  let laneSql=laneSqlFor(lane);
+  // v0.10.14: on a Workers Paid plan (30 s CPU) the Worker can run the heavy lane itself. One compute job is
+  // ~60-100 ms CPU, far above the Free plan's 10 ms, so this stays opt-in. The atomic claim below prevents
+  // double execution when GitHub Actions is also running.
+  if(lane==='worker-hybrid'&&String(env.WORKER_HEAVY_COMPUTE||'')==='true')laneSql='';
+  // recoverHybridStall() sets EMERGENCY_WORKER_COMPUTE when GitHub Actions never picked up queued work. The flag was
+  // previously ignored, so the fallback claimed nothing. Light I/O-bound collectors may now run on the Worker.
+  if(lane==='worker-hybrid'&&env.EMERGENCY_WORKER_COMPUTE==='1')laneSql=laneSql.replace(/ AND type IN \((.*)\)$/,` AND (type IN ($1) OR type='collect_project' OR (type='compute_candidate' AND phase='exploration'))`);
+  // An oversized collector must not block smaller compute jobs behind it. In hybrid mode,
+  // the same indexed queue is partitioned by job type so Worker and Actions never steal each other's work.
+  // Once a candidate has passed confirmation, process its actual evidence gates
+  // before draining hundreds of unrelated exploration jobs. Keep the priority
+  // within each lane, and never claim a phase that is not already durably queued.
+  // This is scheduling only: no change to scientific PASS/FAIL criteria.
+  const laneOrder=lane==='github-hybrid'
+    ? `CASE
+      WHEN type='compute_candidate' AND phase='exploration' AND julianday(created_at)<=julianday('now','-15 minutes') THEN 0
+      WHEN type='compute_candidate' AND phase IN ('historical','stress') THEN 1
+      WHEN type='compute_candidate' AND phase='confirmation' THEN 2
+      WHEN type='compute_candidate' AND phase='refinement' THEN 3
+      WHEN type='compute_candidate' THEN 4
+      WHEN type IN ('validate_project','fit_reviewer') THEN 4
+      WHEN type IN (${SHARED_FAST_JOB_TYPES.map(x=>`'${x}'`).join(',')}) THEN 6
+      ELSE 5 END,`
+    : '';
+  const jobs = await all(env.DB, `SELECT * FROM jobs INDEXED BY idx_jobs_claim WHERE status='queued' AND run_after<=?${laneSql}
     AND CASE type WHEN 'collect_project' THEN 180 WHEN 'generate_report' THEN 100 WHEN 'advance_project' THEN 90 ELSE 60 END<=?
-    ORDER BY priority ASC, created_at ASC LIMIT ?`, [nowIso(), remaining, limit]);
+    ORDER BY ${laneOrder} priority ASC, created_at ASC LIMIT ?`, [nowIso(), remaining, limit]);
   if(!jobs.length&&remaining<180){const waiting=await one(env.DB,`SELECT 1 x FROM jobs WHERE status='queued' AND run_after<=? LIMIT 1`,[nowIso()]);if(waiting)env.RUNNER_BUDGET_DEFERRED=true;}
   const claimed=[];
   for (const j of jobs) {
     const needed=j.type==='collect_project'?180:j.type==='generate_report'?100:j.type==='advance_project'?90:60;
     if(env.EXTERNAL_RUNTIME==='github-actions'&&typeof env.DB.remaining==='number'&&env.DB.remaining<needed){env.RUNNER_BUDGET_DEFERRED=true;break;}
-    const r = await run(env.DB, `UPDATE jobs SET status='running', locked_at=?, attempts=attempts+1, updated_at=? WHERE id=? AND status='queued'`, [nowIso(), nowIso(), j.id]);
-    if ((r.meta?.changes || 0) > 0) claimed.push({...j, attempts:(j.attempts||0)+1});
+    const locked=nowIso();
+    const r = await run(env.DB, `UPDATE jobs SET status='running', locked_at=?, attempts=attempts+1, updated_at=? WHERE id=? AND status='queued' AND attempts=? AND run_after<=?`, [locked, locked, j.id,j.attempts||0,locked]);
+    if ((r.meta?.changes || 0) > 0) claimed.push({...j,locked_at:locked, attempts:(j.attempts||0)+1});
   }
   return claimed;
 }
 
 export async function finishJob(env, job, error=null) {
   if (!error) {
-    await run(env.DB, `UPDATE jobs SET status='done', updated_at=?, last_error=NULL WHERE id=?`, [nowIso(), job.id]);
+    await run(env.DB, `UPDATE jobs SET status='done', locked_at=NULL, updated_at=?, last_error=NULL WHERE id=? AND status='running' AND attempts=? AND locked_at=?`, [nowIso(), job.id,job.attempts,job.locked_at]);
     return;
   }
   const max = job.max_attempts || 5;
   const retry = (job.attempts || 1) < max;
   const backoff = Math.min(3600, 30*Math.pow(2, job.attempts || 1));
   const next = new Date(Date.now() + backoff*1000).toISOString();
-  await run(env.DB, `UPDATE jobs SET status=?, run_after=?, locked_at=NULL, last_error=?, updated_at=? WHERE id=?`,
-    [retry?'queued':'failed', next, String(error).slice(0,2000), nowIso(), job.id]);
+  const result=await run(env.DB, `UPDATE jobs SET status=?, run_after=?, locked_at=NULL, last_error=?, updated_at=? WHERE id=? AND status='running' AND attempts=? AND locked_at=?`,
+    [retry?'queued':'failed', next, String(error).slice(0,2000), nowIso(), job.id,job.attempts,job.locked_at]);
   // 재시도 job 에도 깨우기 메시지를 예약(이전에는 다음 무관한 메시지가 올 때까지 방치될 수 있었다)
-  if (retry) await sendWake(env, [{ job_id:job.id, project_id:job.project_id, type:job.type }], backoff);
+  if (retry && result.meta?.changes) await sendWake(env, [{ job_id:job.id, project_id:job.project_id, type:job.type }], backoff);
 }
 
 // 끝난 job 행은 더 이상 쓰이지 않지만 jobs 테이블을 계속 키워 모든 jobs 스캔/집계의 비용을 올린다.
@@ -112,7 +177,9 @@ export async function pruneJobs(env, days=3) {
 // 인덱스(idx_jobs_claim) 순서로 최대 limit 행만 읽으므로 Cron 1회당 읽기는 많아야 limit 행.
 export async function wakeDueJobs(env, limit=10) {
   if (!env.CDRS_QUEUE) return 0;
-  const rows = await all(env.DB, `SELECT id,project_id,type FROM jobs WHERE status='queued' AND run_after<=? ORDER BY priority ASC, created_at ASC LIMIT ?`, [nowIso(), limit]);
+  const lane=runtimeLane(env); if(lane==='none'||lane==='github-hybrid')return 0;
+  const laneSql=laneSqlFor(lane);
+  const rows = await all(env.DB, `SELECT id,project_id,type FROM jobs WHERE status='queued' AND run_after<=?${laneSql} ORDER BY priority ASC, created_at ASC LIMIT ?`, [nowIso(), limit]);
   await sendWake(env, rows.map(r=>({ job_id:r.id, project_id:r.project_id, type:r.type })));
   return rows.length;
 }
