@@ -721,3 +721,546 @@ body{background:var(--cw-bg)!important;color:var(--cw-ink)!important;overflow-x:
   #computeSection #regionBadge{position:absolute;right:0;bottom:14px;white-space:nowrap}
   #computeSection .fig-quick .btn-ghost{padding:6px 10px!important}
 }
+.matrix-stale-banner{grid-column:1/-1;padding:10px 12px;margin:0 0 8px;border:1px solid #f0c36a;background:#fff8e8;color:#7a5300;border-radius:8px;font-size:.78rem;line-height:1.45}
+
+/* v0.7.4 hybrid executor telemetry */
+.exec-badge{display:inline-flex;align-items:center;margin-left:6px;padding:2px 6px;border-radius:999px;font-size:.58rem;font-weight:800;letter-spacing:.04em;vertical-align:1px}
+.exec-badge.worker{background:#e7f8f1;color:#08795b;border:1px solid #bcebdc}
+.exec-badge.shared{background:#eef4ff;color:#285fa8;border:1px solid #c9daf7}
+.exec-badge.github{background:#fff5e6;color:#9a5a00;border:1px solid #f2d39e}
+
+.participant-session{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;margin:10px 0 12px;border:1px solid var(--line,#d9e3ee);border-radius:12px;background:rgba(245,249,253,.75)}
+.participant-session>div{display:flex;min-width:0;flex-direction:column;gap:2px}.participant-session small,.participant-session span{font-size:12px;color:var(--muted,#687789)}.participant-session b{font-size:15px;letter-spacing:.03em;color:var(--ink,#102a43)}.participant-session .btn-sm{white-space:nowrap;padding:7px 10px}.participant-note{display:block;margin-top:9px;line-height:1.45;color:var(--muted,#687789)}
+
+/* ======================================================================
+   v0.9.0 · participant invite-login + mobile layout stabilization
+   ====================================================================== */
+.human-login-chip{height:42px;display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid #cfe1ed;background:#f8fbff;color:#0b5f88;border-radius:12px;padding:0 12px;font-size:.76rem;font-weight:750;white-space:nowrap}
+.human-login-chip:hover{background:#eef8ff;border-color:#9fd4eb;color:#075376}
+.detail-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap;min-width:0}
+.detail-actions .btn-ghost,.detail-actions .btn-future{white-space:nowrap;word-break:keep-all;overflow-wrap:normal;min-width:max-content}
+.human-admin-actions{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin:10px 0}
+.invite-issue-result{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 0;padding:11px 12px;border:1px solid #bfe2d7;border-radius:12px;background:#f0fbf7;color:#164e3f;min-width:0}
+.invite-issue-result>div{min-width:0;display:grid;gap:2px}.invite-issue-result small{font-size:.68rem;color:#4d746a}.invite-issue-result code{display:block;max-width:100%;font-size:.73rem;color:#075f4b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.invite-issue-result span{font-size:.64rem;color:#69857e}
+.human-login-ok{display:flex;align-items:center;gap:8px;padding:9px 10px;border-radius:10px;background:#ecfdf5;color:#047857;font-size:.78rem}
+.human-portal{max-width:880px;margin:0 auto 18px}.human-portal-card{background:#fff;border:1px solid #dce8f0;border-radius:18px;box-shadow:0 18px 55px rgba(26,71,102,.10);padding:22px}.human-portal-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin-bottom:16px}.human-portal-head span{font-size:.64rem;letter-spacing:.16em;color:#2581ad;font-weight:800}.human-portal-head h2{font-size:1.35rem;margin:5px 0 3px;color:#12324c}.human-portal-head p{margin:0;color:#6a7f90;font-size:.78rem}.human-portal-status{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-bottom:14px}.human-portal-status>div{padding:11px 12px;border-radius:11px;background:#f6faff;border:1px solid #e3edf4;min-width:0}.human-portal-status small{display:block;color:#8193a0;font-size:.64rem}.human-portal-status b{display:block;color:#183b57;font-size:.84rem;overflow-wrap:anywhere}.human-mode #humanPortal{display:block!important}.human-mode #currentResearchBrief,.human-mode #workflowRibbon,.human-mode #stats,.human-mode #computeSection,.human-mode #projectsSection,.human-mode #detailPanel,.human-mode #reportSection,.human-mode .hero-panel{display:none!important}.human-mode .dcv-shell{padding-top:88px!important}.human-mode .dcv-topnav{display:none!important}
+
+/* Long diagnostic/preformatted text should wrap inside cards instead of widening the page. */
+.report-view,.official-status,.fdic-status{white-space:pre-wrap!important;overflow-wrap:anywhere!important;word-break:break-word!important;max-width:100%!important}
+#externalMatrixBadge{width:auto!important;height:auto!important;min-width:0!important;flex:0 0 auto!important;border-radius:999px!important;white-space:nowrap!important}
+.ext-matrix-box>.d-flex,.ext-funnel-box>.d-flex,.official-box>.d-flex,.fdic-box>.d-flex{flex-wrap:wrap!important}
+
+/* Data tables never compress columns until their text overlaps. They scroll instead. */
+.fdic-rank-table,.matrix-table,.wb-table{table-layout:auto!important}
+.fdic-rank-table th,.fdic-rank-table td,.matrix-table th,.matrix-table td,.wb-table th,.wb-table td{white-space:nowrap!important;overflow:visible!important;text-overflow:clip!important}
+.fdic-ranking,.matrix-table-wrap,.table-responsive{max-width:100%!important;overflow-x:auto!important;-webkit-overflow-scrolling:touch}
+.fdic-rank-table{min-width:760px!important}.matrix-table{min-width:760px!important}.wb-table{min-width:680px!important}
+
+@media(max-width:991.98px){
+  #detailPanel>.panel-head{display:grid!important;grid-template-columns:1fr!important;align-items:start!important}
+  .detail-actions{justify-content:flex-start;width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .detail-actions .btn-ghost,.detail-actions .btn-future{width:100%;min-width:0;white-space:normal!important;word-break:keep-all!important;line-height:1.3;padding:9px 8px!important}
+}
+@media(max-width:767.98px){
+  .navbar-brand{gap:8px!important;margin-left:6px!important}.navbar-brand .brand-mark{width:38px;height:38px}.navbar-brand b{font-size:1.25rem}
+  .human-login-chip{width:42px;padding:0}.human-login-chip span{display:none!important}
+  .profile-chip{width:52px;padding:3px 7px;justify-content:center}.profile-chip .avatar{width:34px;height:34px}
+  #detailPanel>.panel-head{gap:12px!important}.detail-actions{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .detail-actions .btn-ghost,.detail-actions .btn-future{font-size:.78rem!important;min-height:46px}
+  .human-admin-actions{grid-template-columns:1fr}.participant-session{align-items:flex-start;flex-direction:column}.participant-session .btn-sm{width:100%}
+  .human-portal-card{padding:16px 14px;border-radius:14px}.human-portal-head{flex-direction:column}.human-portal-head .btn-ghost{width:100%}.human-portal-status{grid-template-columns:1fr}
+  .fdic-rank-table{min-width:720px!important}.matrix-table{min-width:720px!important}.wb-table{min-width:640px!important}
+  .fdic-rank-head{align-items:flex-start;flex-direction:column}.fdic-rank-head small{line-height:1.4}
+  .matrix-table-wrap{border-radius:9px!important}.matrix-table th,.matrix-table td,.fdic-rank-table th,.fdic-rank-table td{padding:8px 10px!important;font-size:.72rem!important}
+  .subpanel h3,.panel-head b{overflow-wrap:anywhere;word-break:keep-all}
+}
+
+
+/* ======================================================================
+   v0.9.1 · mobile blank-screen / navbar overflow hardening
+   - participant portal visibility no longer depends on Bootstrap .d-none
+   - compact navbar never overflows narrow Android viewports
+   - wide report tables scroll inside their own containers only
+   ====================================================================== */
+.human-portal[hidden]{display:none!important}
+.human-mode #humanPortal:not([hidden]){display:block!important;visibility:visible!important;opacity:1!important}
+.human-mode #dashboard{display:block!important;min-height:calc(100vh - 64px)!important}
+html,body{max-width:100%;overflow-x:hidden!important}
+.dcv-navbar .container-fluid{min-width:0}
+.navbar-brand,.dcv-hamburger,.icon-btn,.human-login-chip,.profile-chip{flex:0 0 auto}
+
+@media(max-width:767.98px){
+  .dcv-navbar .container-fluid{
+    display:grid!important;
+    grid-template-columns:42px minmax(0,1fr) 42px 52px!important;
+    align-items:center!important;
+    column-gap:8px!important;
+    padding-left:12px!important;
+    padding-right:12px!important;
+    width:100%!important;
+    max-width:100%!important;
+  }
+  .dcv-hamburger{grid-column:1!important;margin:0!important;width:42px!important;height:42px!important}
+  .navbar-brand{grid-column:2!important;margin:0!important;min-width:0!important;overflow:hidden!important;gap:8px!important}
+  .navbar-brand .brand-mark{width:36px!important;height:36px!important;flex:0 0 36px!important}
+  .navbar-brand>span:last-child{min-width:0!important;overflow:hidden!important}
+  .navbar-brand b{font-size:1.12rem!important;white-space:nowrap!important}
+  .navbar-brand small{display:none!important}
+  #refreshBtn{display:none!important}
+  #humanLoginBtn{grid-column:3!important;margin:0!important;width:42px!important;height:42px!important;justify-self:end!important}
+  #tokenBtn{grid-column:4!important;margin:0!important;width:52px!important;height:44px!important;justify-self:end!important}
+  .dcv-shell{width:100%!important;max-width:100%!important;margin:0!important;padding-left:12px!important;padding-right:12px!important}
+  .human-mode .dcv-shell{padding-top:76px!important}
+  .human-portal{width:100%!important;max-width:100%!important;margin:0 0 16px!important}
+  .human-portal-card{width:100%!important;max-width:100%!important;overflow:hidden!important}
+  .fdic-ranking,.matrix-table-wrap,.table-responsive,.report-view{min-width:0!important;max-width:100%!important;overflow-x:auto!important}
+}
+@media(max-width:390px){
+  .dcv-navbar .container-fluid{grid-template-columns:40px minmax(0,1fr) 40px 48px!important;column-gap:6px!important;padding-left:8px!important;padding-right:8px!important}
+  .navbar-brand .brand-mark{width:32px!important;height:32px!important;flex-basis:32px!important}
+  .navbar-brand b{font-size:1.02rem!important}
+  #humanLoginBtn{width:40px!important;height:40px!important}
+  #tokenBtn{width:48px!important;height:42px!important}
+}
+
+/* ======================================================================
+   v0.9.3 · mobile dashboard layout recovery
+   - hard single-column analysis stack on touch/mobile viewports
+   - no card/canvas may widen the document
+   - header controls wrap inside their card instead of overlapping content
+   ====================================================================== */
+html,body,#dashboard,.dcv-shell{width:100%;max-width:100%;min-width:0}
+#stats,#computeSection,#projectsSection,#detailPanel,#computeSection>* ,#projectsSection>*{min-width:0!important;max-width:100%!important}
+#computeSection article,#projectsSection article,#detailPanel article,.glass-panel,.subpanel{min-width:0!important;max-width:100%!important}
+.chart-wrap{max-width:100%!important;overflow:hidden!important}
+#regionCanvas{display:block!important;width:100%!important;max-width:100%!important;min-width:0!important}
+
+@media(max-width:991.98px), (hover:none) and (pointer:coarse){
+  .dcv-shell{padding-left:12px!important;padding-right:12px!important}
+  #stats{display:grid!important;grid-template-columns:1fr!important;gap:12px!important}
+  #computeSection{
+    display:grid!important;
+    grid-template-columns:minmax(0,1fr)!important;
+    grid-auto-flow:row!important;
+    gap:14px!important;
+    width:100%!important;
+    max-width:100%!important;
+    overflow:visible!important;
+  }
+  #computeSection>.col-12,
+  #computeSection>.col-12:first-child,
+  #computeSection>.col-12:nth-child(2){
+    display:block!important;
+    grid-column:1!important;
+    width:100%!important;
+    max-width:100%!important;
+    min-width:0!important;
+    margin:0!important;
+    padding:0!important;
+  }
+  #computeSection>.col-12:nth-child(2)>.row{
+    display:grid!important;
+    grid-template-columns:minmax(0,1fr)!important;
+    grid-template-rows:auto!important;
+    gap:14px!important;
+    width:100%!important;
+    max-width:100%!important;
+    min-width:0!important;
+    height:auto!important;
+    margin:0!important;
+  }
+  #computeSection>.col-12:nth-child(2)>.row>.col-12{
+    display:block!important;
+    grid-column:1!important;
+    width:100%!important;
+    max-width:100%!important;
+    min-width:0!important;
+    padding:0!important;
+    margin:0!important;
+  }
+  #computeSection .glass-panel,#computeSection article{
+    width:100%!important;
+    max-width:100%!important;
+    min-width:0!important;
+    height:auto!important;
+    overflow:hidden!important;
+  }
+  #computeSection .panel-head{
+    position:static!important;
+    display:flex!important;
+    height:auto!important;
+    min-height:0!important;
+    flex-wrap:wrap!important;
+    align-items:flex-start!important;
+    gap:10px!important;
+  }
+  #computeSection .panel-head>div:first-child{
+    min-width:0!important;
+    width:auto!important;
+    flex:1 1 220px!important;
+    grid-template-rows:auto auto!important;
+  }
+  #computeSection .fig-quick{
+    position:static!important;
+    left:auto!important;
+    bottom:auto!important;
+    display:flex!important;
+    flex:0 0 auto!important;
+    gap:6px!important;
+    margin-left:auto!important;
+  }
+  #computeSection #regionBadge{
+    position:static!important;
+    right:auto!important;
+    bottom:auto!important;
+    max-width:100%!important;
+    white-space:normal!important;
+  }
+  #computeSection .fig-quick .btn-ghost{min-width:0!important;padding:7px 10px!important}
+  .chart-wrap{
+    width:100%!important;
+    max-width:100%!important;
+    min-width:0!important;
+    min-height:300px!important;
+    height:300px!important;
+    overflow:hidden!important;
+  }
+  .chart-wrap canvas,#regionCanvas{
+    width:100%!important;
+    max-width:100%!important;
+    min-width:0!important;
+    height:270px!important;
+    min-height:270px!important;
+  }
+  #projectsSection{
+    display:grid!important;
+    grid-template-columns:minmax(0,1fr)!important;
+    gap:14px!important;
+    width:100%!important;
+    max-width:100%!important;
+  }
+  #projectsSection>*{grid-column:1!important;width:100%!important;max-width:100%!important;min-width:0!important}
+  .project-row{grid-template-columns:minmax(0,1fr) auto!important;min-width:0!important}
+  .workflow-ribbon{grid-template-columns:repeat(2,minmax(0,1fr))!important;width:100%!important;max-width:100%!important}
+  .workflow-step{min-width:0!important}
+  .panel-head b,.panel-head small,.project-name b,.project-name small{max-width:100%!important;overflow-wrap:anywhere!important}
+}
+
+@media(max-width:480px){
+  .hero-panel{padding:20px 16px!important}
+  .hero-copy h1{font-size:1.85rem!important;line-height:1.08!important}
+  .hero-copy h2{font-size:1rem!important}
+  .workflow-ribbon{grid-template-columns:1fr!important}
+  .workflow-step{border-right:0!important}
+  #computeSection .panel-head{display:grid!important;grid-template-columns:minmax(0,1fr)!important}
+  #computeSection .fig-quick{margin-left:0!important;justify-content:flex-start!important}
+  .chart-wrap{height:280px!important;min-height:280px!important}
+  .chart-wrap canvas,#regionCanvas{height:250px!important;min-height:250px!important}
+}
+
+/* ======================================================================
+   v0.9.4 · hard responsive geometry recovery
+   The historical stylesheet contains several desktop grid experiments.
+   Below 1400 CSS px we deliberately collapse the analysis deck to one
+   column and give the canvas an explicit contained height. This final
+   override is intentionally last in the file.
+   ====================================================================== */
+@media (max-width:1399.98px){
+  #computeSection{
+    display:flex!important;
+    flex-direction:column!important;
+    align-items:stretch!important;
+    gap:14px!important;
+    width:100%!important;
+    max-width:100%!important;
+    margin-left:0!important;
+    margin-right:0!important;
+  }
+  #computeSection>.col-12,
+  #computeSection>.col-12:first-child,
+  #computeSection>.col-12:nth-child(2){
+    display:block!important;
+    flex:0 0 auto!important;
+    width:100%!important;
+    max-width:100%!important;
+    min-width:0!important;
+    margin:0!important;
+    padding:0!important;
+  }
+  #computeSection>.col-12:nth-child(2)>.row{
+    display:grid!important;
+    grid-template-columns:minmax(0,1fr)!important;
+    grid-template-rows:auto auto!important;
+    gap:14px!important;
+    width:100%!important;
+    max-width:100%!important;
+    min-width:0!important;
+    height:auto!important;
+    margin:0!important;
+  }
+  #computeSection>.col-12:nth-child(2)>.row>.col-12{
+    display:block!important;
+    width:100%!important;
+    max-width:100%!important;
+    min-width:0!important;
+    margin:0!important;
+    padding:0!important;
+  }
+  #computeSection article,#validateSection,#recomputeSection{
+    display:block!important;
+    width:100%!important;
+    max-width:100%!important;
+    min-width:0!important;
+    height:auto!important;
+    min-height:0!important;
+    overflow:hidden!important;
+  }
+  #computeSection .panel-head{
+    position:static!important;
+    display:flex!important;
+    flex-wrap:wrap!important;
+    align-items:flex-start!important;
+    gap:10px!important;
+    height:auto!important;
+    min-height:0!important;
+  }
+  #computeSection .panel-head>div:first-child{
+    width:auto!important;
+    min-width:0!important;
+    flex:1 1 220px!important;
+  }
+  #computeSection .fig-quick,#computeSection #regionBadge{
+    position:static!important;
+    inset:auto!important;
+    max-width:100%!important;
+  }
+  .chart-wrap{
+    display:block!important;
+    width:100%!important;
+    max-width:100%!important;
+    min-width:0!important;
+    height:auto!important;
+    min-height:0!important;
+    overflow:hidden!important;
+  }
+  .chart-wrap canvas,#regionCanvas{
+    display:block!important;
+    width:100%!important;
+    max-width:100%!important;
+    min-width:0!important;
+    height:320px!important;
+    min-height:320px!important;
+    max-height:320px!important;
+    flex:none!important;
+  }
+  .chart-legend{display:flex!important;flex-wrap:wrap!important;gap:10px 18px!important;margin-top:10px!important}
+}
+@media (max-width:767.98px){
+  .dcv-shell{padding-left:10px!important;padding-right:10px!important}
+  #computeSection{gap:12px!important}
+  #computeSection>.col-12:nth-child(2)>.row{gap:12px!important}
+  #computeSection .glass-panel{padding:14px!important}
+  #computeSection .panel-head>div:first-child{flex-basis:100%!important}
+  #computeSection .fig-quick{width:100%!important;display:flex!important;gap:6px!important}
+  #computeSection .fig-quick .btn-ghost{flex:0 0 auto!important}
+  .chart-wrap canvas,#regionCanvas{height:280px!important;min-height:280px!important;max-height:280px!important}
+}
+@media (max-width:420px){
+  .chart-wrap canvas,#regionCanvas{height:245px!important;min-height:245px!important;max-height:245px!important}
+}
+
+
+/* ======================================================================
+   v0.9.5 · chart safe-area + mobile axis clipping repair
+   Keep canvas labels inside the rendered bitmap and reserve enough visual
+   breathing room below the chart on narrow Samsung/Chrome viewports.
+   ====================================================================== */
+#regionCanvas{box-sizing:border-box!important;max-width:100%!important}
+.chart-wrap{box-sizing:border-box!important;padding-bottom:8px!important;overflow:visible!important}
+@media(max-width:991.98px), (hover:none) and (pointer:coarse){
+  #computeSection>.col-12:first-child>article{overflow:visible!important}
+  #computeSection>.col-12:first-child>article .chart-wrap{height:340px!important;min-height:340px!important;padding:0 2px 14px!important;overflow:visible!important}
+  #computeSection>.col-12:first-child>article #regionCanvas{height:318px!important;min-height:318px!important;max-height:318px!important;width:100%!important;margin:0!important}
+}
+@media(max-width:480px){
+  #computeSection>.col-12:first-child>article .chart-wrap{height:326px!important;min-height:326px!important;padding-bottom:16px!important}
+  #computeSection>.col-12:first-child>article #regionCanvas{height:302px!important;min-height:302px!important;max-height:302px!important}
+}
+
+
+/* v0.9.6 · region placeholder safe wrapping */
+#regionCanvas{overflow:visible!important}
+@media(max-width:480px){#computeSection>.col-12:first-child>article #regionCanvas{padding-left:0!important;padding-right:0!important}}
+
+/* ======================================================================
+   v0.9.8 · mobile content containment / no-clipping recovery
+   Prevent wide detail cards, toolbars, long status text and the evidence
+   funnel from expanding the page beyond the viewport on mobile browsers.
+   ====================================================================== */
+html,body{overflow-x:clip!important}
+#dashboard,.dcv-shell,#detailPanel,#detailPanel>.row.g-3.mt-1,
+#empiricalSection,#dataSection,#dataSection>*{min-width:0!important;max-width:100%!important}
+#empiricalSection .subpanel,#dataSection .subpanel,#dataSection .fdic-box,
+#dataSection .official-box,#dataSection .ext-matrix-box,#dataSection .ext-funnel-box{
+  width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important;
+}
+#empiricalStatus,#fdicStatus,#officialStatus,#officialConnectionTest,#externalFunnelMeta,
+.empirical-panel p,.fdic-box small,.official-box small,.ext-matrix-box small,.ext-funnel-box small{
+  max-width:100%!important;white-space:normal!important;overflow-wrap:anywhere!important;word-break:break-word!important;
+}
+#empiricalSection .d-flex,#dataSection .d-flex{min-width:0!important;max-width:100%!important}
+#empiricalSection .d-flex.justify-content-between,#dataSection .d-flex.justify-content-between{
+  flex-wrap:wrap!important;align-items:flex-start!important;
+}
+#empiricalSection .btn-ghost,#empiricalSection .btn-future,
+#dataSection .btn-ghost,#dataSection .btn-future{
+  max-width:100%!important;white-space:normal!important;word-break:keep-all!important;line-height:1.3!important;
+}
+#empiricalSection .report-view,#dataSection .report-view{
+  width:100%!important;max-width:100%!important;min-width:0!important;
+  white-space:pre-wrap!important;overflow-wrap:anywhere!important;word-break:break-word!important;
+  overflow-x:hidden!important;
+}
+#dataSection .fdic-ranking,#dataSection .matrix-table-wrap{
+  width:100%!important;max-width:100%!important;min-width:0!important;overflow-x:auto!important;
+  -webkit-overflow-scrolling:touch;
+}
+#dataSection .ext-matrix-summary{
+  display:grid!important;grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr))!important;
+  width:100%!important;max-width:100%!important;min-width:0!important;
+}
+#dataSection .ext-matrix-chip{min-width:0!important;max-width:100%!important;overflow:hidden!important}
+#dataSection .ext-funnel{width:100%!important;max-width:100%!important;min-width:0!important;align-items:stretch!important}
+#dataSection .funnel-step{
+  box-sizing:border-box!important;max-width:100%!important;min-width:0!important;
+  grid-template-columns:minmax(0,1fr) auto auto!important;
+}
+#dataSection .funnel-step span{min-width:0!important;white-space:normal!important;overflow-wrap:anywhere!important}
+
+@media(max-width:1399.98px){
+  #detailPanel{padding-left:14px!important;padding-right:14px!important}
+  #detailPanel>.row.g-3.mt-1{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:14px!important;width:100%!important}
+  #detailPanel>.row.g-3.mt-1>*{grid-column:1!important;width:100%!important;max-width:100%!important;min-width:0!important}
+  #dataSection{width:100%!important;max-width:100%!important;min-width:0!important}
+  #dataSection .row{margin-left:0!important;margin-right:0!important;width:100%!important;max-width:100%!important}
+  #dataSection .row>[class*="col-"]{min-width:0!important;max-width:100%!important}
+  #dataSection .official-config .row>[class*="col-"]{flex:1 1 220px!important;width:auto!important}
+}
+
+@media(max-width:767.98px){
+  #detailPanel{padding:12px 10px!important}
+  #empiricalSection .subpanel,#dataSection .subpanel{padding:14px!important}
+  #empiricalSection .d-flex.gap-2,#dataSection .d-flex.gap-2{width:100%!important}
+  #empiricalSection .d-flex.gap-2>button,#dataSection .d-flex.gap-2>button{
+    flex:1 1 150px!important;min-width:0!important;width:auto!important;
+  }
+  #dataSection .official-config .row{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:8px!important}
+  #dataSection .official-config .row>[class*="col-"]{width:100%!important;max-width:100%!important;flex:none!important;padding-left:0!important;padding-right:0!important}
+  #dataSection .ext-matrix-box>.d-flex,#dataSection .ext-funnel-box>.d-flex{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:6px!important}
+  #externalMatrixBadge{justify-self:start!important}
+  #dataSection .funnel-step{width:100%!important;padding:8px 10px!important;min-height:42px!important}
+  #dataSection .funnel-step span{font-size:.72rem!important}
+  #dataSection .funnel-step b,#dataSection .funnel-step small{font-size:.68rem!important}
+}
+
+/* ======================================================================
+   v0.9.9 · report modal mobile-first presentation
+   Keep the report header horizontal and readable, move actions into a
+   compact toolbar, and give the rendered manuscript comfortable margins.
+   ====================================================================== */
+#reportModal .report-modal-content{overflow:hidden!important}
+#reportModal .report-modal-header{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) auto!important;
+  grid-template-areas:"heading close" "actions actions"!important;
+  gap:12px 16px!important;
+  align-items:start!important;
+  padding:18px 22px 14px!important;
+  background:#fff!important;
+}
+#reportModal .report-modal-heading{grid-area:heading;min-width:0!important}
+#reportModal .report-modal-heading .modal-title{
+  font-size:1.15rem!important;font-weight:800!important;line-height:1.25!important;
+  color:#132c49!important;letter-spacing:-.02em!important;white-space:normal!important;
+}
+#reportModal .report-modal-heading small{
+  display:block!important;margin-top:4px!important;color:#728297!important;
+  font-size:.72rem!important;line-height:1.45!important;white-space:normal!important;
+}
+#reportModal .report-close{grid-area:close;margin:0!important;align-self:start!important}
+#reportModal .report-modal-actions{
+  grid-area:actions!important;margin:0!important;width:100%!important;min-width:0!important;
+  display:flex!important;flex-wrap:wrap!important;gap:8px!important;align-items:center!important;
+}
+#reportModal .report-modal-actions .report-status{
+  flex:1 1 220px!important;min-width:0!important;white-space:normal!important;line-height:1.35!important;
+}
+#reportModal .report-modal-actions button{
+  min-height:38px!important;white-space:nowrap!important;word-break:keep-all!important;
+}
+#reportModal .report-modal-body{padding:0!important;background:#eef3f8!important}
+#reportModal .report-html{
+  width:min(100%,900px)!important;margin:0 auto!important;padding:34px 42px 56px!important;
+  border-radius:0!important;box-shadow:0 8px 28px rgba(30,56,86,.08)!important;
+  min-height:100%!important;overflow-wrap:anywhere!important;word-break:normal!important;
+}
+#reportModal .report-html h1{
+  font-size:1.75rem!important;line-height:1.35!important;letter-spacing:-.035em!important;
+  word-break:keep-all!important;overflow-wrap:break-word!important;margin:1.1rem 0 1rem!important;
+}
+#reportModal .report-html h2{font-size:1.28rem!important;line-height:1.4!important;word-break:keep-all!important}
+#reportModal .report-html h3{font-size:1.05rem!important;line-height:1.45!important;word-break:keep-all!important}
+#reportModal .report-html p,#reportModal .report-html li,#reportModal .report-html blockquote{
+  font-size:.92rem!important;line-height:1.78!important;word-break:keep-all!important;overflow-wrap:break-word!important;
+}
+#reportModal .report-html blockquote{margin:1rem 0!important;padding:.75rem 1rem!important;border-radius:0 8px 8px 0!important}
+#reportModal .report-html table{max-width:100%!important;-webkit-overflow-scrolling:touch!important}
+#reportModal #reportText{max-height:none!important;margin:18px!important;min-width:0!important}
+
+@media(max-width:767.98px){
+  #reportModal .report-dialog{margin:0!important;width:100%!important;max-width:none!important;height:100%!important}
+  #reportModal .report-modal-content{height:100dvh!important;border-radius:0!important;border:0!important}
+  #reportModal .report-modal-header{padding:14px 16px 12px!important;gap:10px 12px!important}
+  #reportModal .report-modal-heading .modal-title{font-size:1.08rem!important}
+  #reportModal .report-modal-heading small{font-size:.68rem!important}
+  #reportModal .report-modal-actions{
+    display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px!important;
+  }
+  #reportModal .report-modal-actions .report-status{grid-column:1/-1!important;font-size:.66rem!important;min-height:18px!important}
+  #reportModal .report-modal-actions button{width:100%!important;padding:8px 9px!important;font-size:.69rem!important;min-width:0!important}
+  #reportModal .report-modal-actions #reportRegenBtn{grid-column:1/-1!important}
+  #reportModal .report-modal-body{padding:0!important;overflow-x:hidden!important}
+  #reportModal .report-html{padding:24px 20px 46px!important;box-shadow:none!important}
+  #reportModal .report-html h1{font-size:clamp(1.34rem,5.6vw,1.62rem)!important;line-height:1.38!important;margin:.8rem 0 1rem!important}
+  #reportModal .report-html h2{font-size:1.12rem!important}
+  #reportModal .report-html h3{font-size:.98rem!important}
+  #reportModal .report-html p,#reportModal .report-html li,#reportModal .report-html blockquote{font-size:.86rem!important;line-height:1.72!important}
+  #reportModal .report-html table{font-size:.72rem!important}
+  #reportModal #reportText{margin:12px!important;font-size:.72rem!important;line-height:1.55!important}
+}
+@media(max-width:389.98px){
+  #reportModal .report-modal-actions{grid-template-columns:1fr!important}
+  #reportModal .report-modal-actions .report-status,#reportModal .report-modal-actions #reportRegenBtn{grid-column:1!important}
+  #reportModal .report-html{padding-left:16px!important;padding-right:16px!important}
+}
+
+/* v0.10.2 · human trial resume notice */
+.human-resume-note{margin:.75rem 0;padding:.7rem .85rem;border:1px solid rgba(13,110,253,.18);border-radius:12px;background:rgba(13,110,253,.055);color:#36566f;font-size:.92rem;line-height:1.45}
+.human-resume-note i{margin-right:.35rem}
+
+#humanFreezeBtn.is-frozen{border-color:#e5484d;color:#e5484d;font-weight:700}
+
+/* Research report matrix: keep candidate identity visible while panning wide evidence columns. */
+#reportModal .report-html table{display:block!important;width:100%!important;max-width:100%!important;overflow-x:auto!important;overflow-y:hidden!important;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch!important}
+#reportModal .report-html table th,#reportModal .report-html table td{white-space:nowrap!important;min-width:max-content!important}
+#reportModal .report-html table th:first-child,#reportModal .report-html table td:first-child{position:sticky;left:0;z-index:2;background:#fff;box-shadow:1px 0 0 #d9e0e4}
+#reportModal .report-html{min-width:0!important;max-width:100%!important}
+
+
+/* Delegation Evidence Funnel: 단계 상태별 색상 (na / partial / zero / blocked). 앞선 !important 규칙보다 뒤에 두어 우선한다. */
+.funnel-step.funnel-na{background:#f0f3f6!important;color:#536478!important;box-shadow:none!important}
+.funnel-step.funnel-partial{background:linear-gradient(90deg,#d97706,#fbbf24)!important;color:#fff!important}
+.funnel-step.funnel-zero{background:linear-gradient(90deg,#be123c,#fb7185)!important;color:#fff!important}
+.funnel-step.funnel-hold{background:repeating-linear-gradient(135deg,#fef3c7,#fef3c7 10px,#fde68a 10px,#fde68a 20px)!important;color:#713f12!important;border:1px solid #f59e0b;box-shadow:none!important}
+.funnel-step.funnel-hold small{color:#78350f!important}
+.funnel-step.funnel-blocked{background:repeating-linear-gradient(135deg,#e9e7f2,#e9e7f2 8px,#dedaec 8px,#dedaec 16px)!important;color:#4b4670!important;box-shadow:none!important;border:1px dashed #b3acd1}

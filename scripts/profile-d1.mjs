@@ -60,9 +60,13 @@ const stmt = (sql, binds = []) => ({
   first: async () => { const r = db.prepare(sql).get(...binds) ?? null; account(sql, r ? 1 : 0, binds); return r; },
   all: async () => { const r = db.prepare(sql).all(...binds); account(sql, r.length, binds); return { results: r }; },
   run: async () => { const r = db.prepare(sql).run(...binds); account(sql, 0); return { meta: { changes: r.changes } }; },
-  _run: () => { const r = db.prepare(sql).run(...binds); account(sql, 0); return r; }
+  _run: () => { const r = db.prepare(sql).run(...binds); account(sql, 0); return r; },
+  _batch: () => {
+    if(/^\s*(select|pragma|with)\b/i.test(sql)){const r=db.prepare(sql).all(...binds);account(sql,r.length,binds);return {results:r};}
+    const r=db.prepare(sql).run(...binds);account(sql,0,binds);return {meta:{changes:r.changes}};
+  }
 });
-const DB = { prepare: s => stmt(s), batch: async l => { db.exec('BEGIN'); try { const o = l.map(s => s._run()); db.exec('COMMIT'); return o; } catch (e) { db.exec('ROLLBACK'); throw e; } } };
+const DB = { prepare: s => stmt(s), batch: async l => { db.exec('BEGIN'); try { const o = l.map(s => s._batch()); db.exec('COMMIT'); return o; } catch (e) { db.exec('ROLLBACK'); throw e; } } };
 const env = { DB, MAX_JOBS_PER_TICK: '1', SIM_BATCH_SIZE: '180', AUTO_APPROVE: 'true', AUTO_PIPELINE: 'true' };
 
 
@@ -115,15 +119,15 @@ const stageNow = () => db.prepare(`SELECT current_stage s, status FROM projects 
 const hasReport = () => db.prepare(`SELECT COUNT(*) n FROM reports WHERE project_id=?`).get(pid).n > 0;
 
 // Phase A: 파이프라인 가동(최대 12틱 = 3시간 상당, 메시지당 6초 가속). 완료(보고서 생성) 시 종료. 인간 검토 대기면 끝까지 대기 상태로 남는다.
-const t0 = performance.now(); let ticks = 0; const T0 = Date.now(), TICK = 15 * 60_000;
+const t0 = performance.now(); let ticks = 0; const T0 = Date.now(), TICK = 30 * 60_000;
 await scheduleAll(env); await drain(T0 + TICK);
 while (!hasReport() && ticks < 12) { ticks++; jumpTo(T0 + ticks * TICK); await scheduleAll(env); await drain(T0 + (ticks + 1) * TICK); }
 const phaseA = snap(), stageA = stageNow(), secsA = ((performance.now() - t0) / 1000).toFixed(1);
 
 const topA = [...bySql.entries()].sort((a, b) => b[1].rows - a[1].rows).slice(0, 10);
-// Phase B: 같은 상태에서 24시간 정상 운영(Cron 96회) 동안의 읽기량 = 일일 한도에 직접 영향
+// Phase B: 같은 상태에서 24시간 정상 운영(Cron 48회) 동안의 읽기량 = 일일 한도에 직접 영향
 bySql.clear(); const b0 = snap();
-const TB = Date.now(); for (let i = 1; i <= 96; i++) { jumpTo(TB + i * TICK); await scheduleAll(env); await drain(TB + (i + 1) * TICK); }
+const TB = Date.now(); for (let i = 1; i <= 48; i++) { jumpTo(TB + i * TICK); await scheduleAll(env); await drain(TB + (i + 1) * TICK); }
 const phaseB = diff(b0, snap());
 const topB = [...bySql.entries()].sort((a, b) => b[1].rows - a[1].rows).slice(0, 8);
 

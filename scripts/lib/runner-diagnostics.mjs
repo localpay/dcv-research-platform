@@ -16,17 +16,17 @@ export function diagnoseD1(status,json){
 export function safeDiagnostic(error){
  if(error instanceof RunnerError)return {code:error.code,message:error.safeMessage,...error.details,stage:error.stage||'unknown'};
  const message=String(error?.message||'');
- const known={protocol_drift_after_simulation_start:['PROTOCOL_DRIFT','Frozen protocol changed after simulation started; inspect the research cycle and evidence change.'],protocol_integrity_failure:['PROTOCOL_INTEGRITY_FAILURE','Current inputs no longer match the frozen protocol.'],definition_missing:['DEFINITION_MISSING','The project needs a definition before candidates can be seeded.'],runner_api_budget_exhausted:['API_BUDGET_EXHAUSTED','Runner API budget exhausted; remaining work will resume later.'],external_runner_lease_lost:['RUNNER_LEASE_LOST','Runner lease expired or is owned by another run.']};
+ const known={protocol_runtime_upgrade_required:['PROTOCOL_RUNTIME_UPGRADE','Frozen protocol belongs to an older runtime contract; a fresh research cycle will be created automatically.'],protocol_drift_after_simulation_start:['PROTOCOL_DRIFT','Frozen protocol changed after simulation started; inspect the research cycle and evidence change.'],protocol_integrity_failure:['PROTOCOL_INTEGRITY_FAILURE','Current inputs no longer match the frozen protocol.'],definition_missing:['DEFINITION_MISSING','The project needs a definition before candidates can be seeded.'],runner_api_budget_exhausted:['API_BUDGET_EXHAUSTED','Runner API budget exhausted; remaining work will resume later.'],external_runner_lease_lost:['RUNNER_LEASE_LOST','Runner lease expired or is owned by another run.']};
  const [code,text]=known[message]||['RUNNER_UNEXPECTED_ERROR','Unexpected runner error. Raw messages, SQL parameters, and response bodies are withheld.'];
  return {code,message:text,stage:error?.stage||'unknown',error_type:['SyntaxError','TypeError','AbortError','TimeoutError'].includes(error?.name)?error.name:'Error'};
 }
 export async function preflightD1(DB){
  const connection=await DB.prepare('SELECT 1 AS connected').first();
  if(connection?.connected!==1)throw new RunnerError('D1_PREFLIGHT_FAILED','D1 connection probe returned an unexpected response.');
- const required=['projects','jobs','simulation_runs','research_protocols','external_runner_leases'];
- const r=await DB.prepare(`SELECT name FROM sqlite_master WHERE type='table' AND name IN ('projects','jobs','simulation_runs','research_protocols','external_runner_leases')`).all();
+ const required=['projects','jobs','simulation_runs','research_protocols','external_runner_leases','project_cycle_stats'];
+ const r=await DB.prepare(`SELECT name FROM sqlite_master WHERE type='table' AND name IN ('projects','jobs','simulation_runs','research_protocols','external_runner_leases','project_cycle_stats')`).all();
  const found=new Set((r.results||[]).map(x=>x.name)),missing=required.filter(x=>!found.has(x));
- if(missing.length)throw new RunnerError(missing.includes('external_runner_leases')?'MIGRATION_0021_MISSING':'D1_SCHEMA_MISSING','Run npm run db:migrate:remote against the platform DB before Actions.',{missing_tables:missing});
+ if(missing.length){const code=missing.includes('external_runner_leases')?'MIGRATION_0021_MISSING':missing.includes('project_cycle_stats')?'MIGRATION_0027_MISSING':'D1_SCHEMA_MISSING';throw new RunnerError(code,'Required D1 schema is missing. Apply pending remote migrations before research compute.',{missing_tables:missing,action:'npm run db:migrate:remote'});}
 }
 export function runnerCredentials(input,expectedId){
  const clean=name=>String(input[name]||'').trim();
