@@ -1,6 +1,6 @@
 {
   "name": "dcv-research-platform",
-  "version": "0.7.2",
+  "version": "0.10.14",
   "private": true,
   "type": "module",
   "scripts": {
@@ -20,7 +20,10 @@
     "redesign:audit": "node scripts/audit-redesign.mjs",
     "lab:bundle": "node scripts/prepare-lab-code.mjs",
     "lab:test": "node --test tests/lab*.test.mjs",
-    "research:actions": "node scripts/actions-runner.mjs"
+    "research:actions": "node scripts/actions-runner.mjs",
+    "constraints:quantiles": "node scripts/constraint-quantiles.mjs",
+    "constraints:sensitivity": "node scripts/constraint-sensitivity.mjs",
+    "db:profile": "node scripts/profile-d1.mjs . 2500 --api"
   },
   "devDependencies": {
     "wrangler": "^4.41.0"

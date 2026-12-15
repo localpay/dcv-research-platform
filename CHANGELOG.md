@@ -1,3 +1,162 @@
+## v0.10.14 — Pipeline unstick & BIS power
+- Recover stranded provisionally_feasible/unresolved candidates (lost confirmation/refinement jobs froze G3–G6).
+- Interim G3–G5 for the confirmed subset; final approval still waits for the full candidate pool.
+- Human answers batched into one evidence revision per window (HUMAN_EVIDENCE_BATCH_MINUTES, default 360).
+- compute_scope_changed_during_run requeues without spending attempts.
+- EXTERNAL-POWER-v1: powered BIS/ECB re-evaluation (stress subset of ~21 episodes could never PASS); funnel shows HOLD ≠ eliminated.
+- Validation Matrix GET: per-candidate staleness, bounded inline rebuild (intermittent 503).
+- FDIC cadence floor + end-of-pass re-ranking (hourly loop); empty collect scans no longer audited.
+- Progress report regenerated when older than REPORT_MAX_AGE_HOURS even with a busy queue.
+- Optional WORKER_HEAVY_COMPUTE for Workers Paid. Migration 0039. 383/383 tests.
+
+## v0.10.9
+- Rebuild `project_cycle_stats` from authoritative candidate/run tables to repair legacy counter drift.
+- Clamp all materialized candidate/run counters at zero in triggers.
+- Clamp dashboard cycle statistics defensively so UNEVALUATED can never render negative.
+
+## v0.10.8
+- D1 query round-trip compaction and human-session read reduction.
+
+# v0.10.6
+- Fixed stale human participant counts in stored paper reports by overlaying the live preflight participant status.
+- Separates current-protocol participants from publication-ready completed/QC-passing participants.
+- Automatically queues a report refresh when the preregistered participant threshold is reached.
+- Keeps human EXCLUDE flags effective across evidence revisions within the same protocol/cycle.
+
+## 0.10.4
+- Fixed human participant count wording/aggregation mismatch between live report banner and paper preflight checklist.
+- Added `reviewer.protocol_participants` distinct from publication-eligible `reviewer.participants`.
+
+## v0.10.3
+- Reconcile legacy D1 migration ledger before applying pending migrations; prevents duplicate-column reruns such as `design_candidates.estimator`.
+- Fail closed on partially-applied non-idempotent ALTER migrations.
+
+
+## v0.9.8
+- Mobile content containment for empirical/FDIC/official validation panels.
+- Prevented long text, toolbars and evidence funnel from expanding beyond the viewport.
+- Responsive official connector forms and cache-bust update.
+# v0.9.7
+
+- Added dedicated BOK ECOS 102Y004/ABA1 monthly connector with latest END_TIME discovery.
+- Added dedicated OpenFiscal OPFI156 XML parser, pagination and fiscal-dimension preservation.
+- Added official connector connection-test API/UI and safe secret-configured status.
+- 229/229 tests pass.
+
+## v0.9.5
+- Mobile chart safe area and autonomous research-lab D1 read tuning.
+
+## v0.9.3
+
+- Recovered the mobile dashboard layout after legacy desktop grid rules caused analytical cards and the region canvas to overflow narrow Android viewports.
+- Added hard single-column layout invariants for mobile/touch devices, bounded canvas/card widths, and safe wrapping for figure controls.
+- Bumped public asset cache keys to v0.9.3 and added mobile layout regression tests.
+
+# v0.9.0 — Research invite login & mobile UX stabilization
+
+- One-time human-study invite codes now act as participant login credentials without granting admin access.
+- Added public human login bootstrap, resumable post-quiz session, and bulk invite issuance.
+- Added participant-only study portal and admin invite-code issuance UI.
+- Stabilized mobile action bars and wide research tables to prevent overlapping text.
+- Updated asset cache-busters and app version.
+- Full regression suite: 212/212 PASS.
+
+# v0.8.9 Protocol-runtime recovery and UNEVALUATED self-heal
+
+- Frozen protocol runtime contract upgraded to DCV-PROTOCOL-1.3 / DCV-CDRS-v4.
+- Compute jobs are bound to the frozen execution_config snapshot.
+- Protocol mismatch no longer retries candidate jobs to failure; prior cycle is preserved and a fresh cycle is created automatically.
+- Existing failed protocol-mismatch jobs are detected by advance_project so stranded UNEVALUATED candidates self-heal.
+- GitHub Actions treats successful protocol-cycle recovery as recovery, not a workflow failure.
+- UNEVALUATED UI card layout corrected.
+
+# v0.8.8 External-validity claim gate
+
+- Added a dedicated external-validity evidence registry for real public-payment datasets and external evaluations.
+- Case B aggregate/context observations can raise claim scope only to contextual relevance, never outcome validity.
+- Outcome-validity claims require a verified actual public-payment dataset with explicit ground truth plus a hashed PASS evaluation.
+- Independent external-replication claims additionally require an independent data source and non-DCV implementation.
+- Approval evidence scope, thesis/report data, Claim Scope Matrix, and CSV exports now carry the external-validity grade.
+- Added migration `0026_external_validity_claim_gate.sql` and five regression tests.
+- Full test suite: 206/206 PASS.
+
+# v0.8.7 Runtime attestation & confirmatory GLMM export
+
+- Every new simulation artifact records the exact frozen research protocol hash used at execution time.
+- Doctoral HARD gate now rejects confirmation evidence whose runtime protocol hash is missing or differs from the frozen protocol.
+- Added admin `GET /api/projects/:id/reviewer-glmm-package` with QC-eligible trial-level CSV, SHA-256 data hash, and an R/lme4 confirmatory GLMM script.
+- Full test suite: 201/201 PASS.
+
+# v0.8.6 Realized-evidence rigor upgrade
+
+- Doctoral HARD gates now inspect realized human sample/discrimination, actual confirmation episode counts, actual queue_v1 execution, and zero post-start definition changes.
+- Threshold calibration no longer auto-applies prior-cycle q90; added broad-candidate threshold sensitivity curves.
+- Exploration/refinement/confirmation use a fitted human reviewer model when available, otherwise a preregistered degraded-reviewer condition.
+- Added one-time server-issued human invite tokens bound to a hashed external subject key and first request fingerprint, server-side response timing, interleaved attention checks, and five-item understanding quiz.
+- Report terminology changed from independent replication to preregistered internal holdout resampling.
+
+# Changelog
+
+## 0.8.2
+- Hardened participant/admin authentication and protocol hashing.
+- Added noisy-cue human task, separate attention checks, and minimum discrimination-effect gate.
+- Added confidence-stratified reviewer behavior and participant heterogeneity to simulation.
+- Tightened exploratory boundary constraints and applied them during v3 rebalance.
+- Disabled untrusted no-trial reviewer observation ingestion for current protocol.
+- Cleared v0.8.x test regressions; full suite passes.
+
+## 0.7.8
+- 인간실험 참가자 세션을 프로젝트·연구주기별로 분리해 동일 브라우저의 참가자 식별자 고정 버그 수정
+- 실제 다른 참가자가 시작할 때 사용할 `새 참가자 시작` UI와 현재 세션/현재 분석 참가자/누적 참가자 표시 추가
+- 보고서 표본 경고를 현재 규약·연구주기 참가자 기준으로 명확화하고 누적 참가자 수를 병기
+- 서로 다른 14명 calibrated-task-v2 관측이 현재 주기 참가자 수 14명으로 집계되는 회귀 테스트 추가
+
+# v0.7.6 — Event-driven GitHub heavy runner
+
+## v0.7.7 — Event-dispatch CI reliability fix
+
+- Heavy-job enqueue now passes an authoritative `heavyHint` to the GitHub dispatcher instead of immediately re-querying D1 after the durable INSERT.
+- Runner-active and dispatch-cooldown leases are still enforced, so burst coalescing and duplicate-run protection are unchanged.
+- Cron/manual dispatch paths still query D1 for due heavy work.
+- Delayed heavy jobs do not dispatch early; the Worker cron wakes them when due.
+- Fixes the Node 24 CI failure where `hybrid heavy enqueue event-dispatches GitHub once...` could observe zero mock dispatch calls.
+
+
+- Cloudflare Worker now dispatches `dcv-research.yml` immediately when a GitHub-heavy job is enqueued.
+- Worker 1-minute Cron also checks existing heavy D1 backlog and dispatches Actions, so stranded pre-deployment jobs recover automatically.
+- D1 `external_runner_leases` provides a 180-second dispatch cooldown and active-runner detection to avoid dispatch storms.
+- Added `/api/runner/status` and `/api/runner/dispatch` diagnostics. Secrets are never returned.
+- GitHub 5-minute schedule remains as a fallback; event-driven Worker dispatch is now the primary trigger.
+- Preserves v0.7.5 starvation repair: GitHub prioritizes `compute_candidate` over shared transition jobs and demotes stale queued `advance_project`.
+
+## v0.7.5 — GitHub Compute Starvation Fix
+
+- GitHub hybrid claim order now prioritizes `compute_candidate`, then validation/reviewer jobs, then other heavy jobs, and only then shared transition jobs.
+- Pending compute no longer promotes `advance_project` to priority 5; queued stale advance jobs are automatically demoted to priority 90.
+- Fixes the observed state where `compute_candidate` stayed queued with attempts=0 while `advance_project` completed every five minutes.
+- Added regression tests for starvation reproduction and automatic priority repair.
+
+## v0.7.4 — Aggressive Hybrid Fast Path
+
+- Expanded Cloudflare Worker fast-path to `measure_project` and `seed_candidates`.
+- Added shared-fast transitions (`advance_project`, `recompute_project`, `finalize_recompute`, `approve_project`) claimable by either Worker or GitHub, with D1 atomic claim preventing duplicate execution.
+- Worker scheduled orchestration now runs up to three fast-path rounds per event so newly queued transition work can progress without waiting for another long interval.
+- Worker Cron increased from every 5 minutes to every minute; GitHub heavy compute schedule increased from 12-minute cadence to 5-minute cadence.
+- GitHub Actions can consume shared transition jobs immediately after heavy compute, avoiding an extra Worker-Cron wait.
+- Dashboard now labels recent jobs as WORKER FAST / SHARED FAST / GITHUB HEAVY and displays HYBRID FAST in the research briefing.
+- Heavy simulation, validation, reviewer fitting, empirical refit, external collection and report generation remain on GitHub Actions.
+
+## v0.7.3 — Hybrid Worker/Actions executor + persistent validation snapshots
+
+- Added a hybrid executor: Cloudflare Worker handles only lightweight orchestration (`advance_project`, `approve_project`); GitHub Actions handles simulation, validation, collection, reviewer fitting, recompute finalization, reporting and other heavy work.
+- Partitioned the durable D1 jobs queue by runtime lane so Worker and Actions cannot claim each other's jobs.
+- Added defense-in-depth guards preventing Monte Carlo and Research LAB work from running on the public Worker in hybrid mode.
+- Worker cron reduced from 15 minutes to 5 minutes so stage transitions resume without waiting for the next Actions run.
+- Manual project Run advances lightweight orchestration immediately in hybrid mode; report generation remains queued for Actions.
+- External Validation Matrix now falls back to the most recent valid snapshot when a new Evidence Revision is still revalidating, with explicit STALE/current revision metadata instead of showing NO DATA.
+- Dashboard shows `STALE rN → rM` and preserves the corresponding Funnel until the current revision replaces it.
+- Added regression tests for disjoint execution lanes, Worker heavy-compute blocking, and stale Matrix preservation.
+
 ## v0.5.21 — Live-load recovery + toolkit click fix + right-reference height sync + report figure restore
 
 - Fixed thesis-toolkit/module timing race by resolving `window.DCV` dynamically at click time; Word, MD+그림, 더보기 and 논문 도구 controls no longer retain an undefined core reference.
@@ -321,3 +480,65 @@
 - Dashboard funnel에 ‘현재 프로젝트 실제 결과 / 예시값 없음’ 메타 라벨 추가.
 - Report 5.2/표 9C에 현재 snapshot의 실제 계산값만 사용함을 명시.
 - Validation Matrix API가 project_name/generated_at/basis=CURRENT_PROJECT_ONLY를 반환.
+
+## 0.8.3
+- Added prior-cycle quantile-based constraint calibration and CSV CLI.
+- Added admin preview/apply endpoints that force a new evidence cycle; same-cycle calibration is blocked.
+- Fixed constraint persistence in evidence-driven config updates.
+- Fixed engine use of `loss_max` (previous code looked for legacy `loss_mean_max`).
+- Hardened participant/admin route separation and human-session header handling.
+- 188/188 tests pass.
+
+## 0.8.4
+- Doctoral rigor hard gate before computational confirmation.
+- Orthogonality, protocol timing, seed-family independence, delay queue, human effect-size gate, confirmatory sample-size checks.
+- Added rigor API and report section.
+
+## 0.8.5 — Independent replication cycle
+- Added preregistered one-candidate independent replication cycle after scientific sign-off.
+- Locked source candidate, constraints, source protocol hash, sample size, seed namespace and scenario namespace before replication execution.
+- Replication skips exploratory selection and starts directly at confirmation with a disjoint deterministic seed family.
+- Added deterministic holdout perturbation scenario bundle for replication confirmation/recompute.
+- Human replication requires a fresh participant sample with zero participant overlap with the source cycle.
+- Added replication-specific doctoral HARD gates and report section 6C.
+- Added `/api/projects/:id/replication` and `/api/projects/:id/replication/start` administrator endpoints.
+
+## v0.9.2
+- Fixed mobile blank-screen caused by participant-mode visibility depending on Bootstrap `d-none` during mixed/stale asset loads.
+- Stabilized narrow-screen navbar and eliminated page-level horizontal clipping/overflow.
+- Added v0.9.1 cache busting and UI regression tests.
+
+## 0.9.4
+- Repaired legacy/partial `project_cycle_stats` schemas that lacked `candidate_active`.
+- Hardened compute dashboard responsive geometry and contained the feasible-region canvas.
+
+## v0.9.9 - Report modal mobile presentation
+- Reworked the research report modal header into a two-row mobile-safe layout so the title no longer stacks vertically.
+- Moved report actions into a bounded toolbar and made the modal full-screen on narrow devices.
+- Tightened manuscript typography, title sizing, blockquote spacing, table scrolling, and page margins for natural mobile reading.
+- Bumped public asset cache keys and application/package version to 0.9.9.
+
+## 0.10.0
+- Human trial pending-resume self-heal and Korean participant-facing error messages.
+
+## v0.10.1 — D1 preflight & stale-lock recovery
+- GitHub Actions now applies pending remote D1 migrations before compute.
+- D1 preflight now verifies `project_cycle_stats` before any job is claimed.
+- Missing materialized stats are reported as `MIGRATION_0027_MISSING` rather than a misleading preflight success.
+- Stale job lock recovery is stored as a stable code and rendered to users as a Korean recovery notice.
+
+## 0.10.3
+- Official connector collection is no longer blocked by pending candidate computation.
+- Enabling official connectors immediately queues collection.
+- Added regression coverage for connector collection scheduling.
+
+## v0.10.5
+- D1 free-tier read optimization: indexed source due timestamps, persisted official connector coverage, event-driven scheduler fast path, 30-minute recovery cron, materialized candidate progress counts, and hot-query indexes.
+
+## v0.10.7 — Query Compaction & Integrity Review
+- Compacted evidence snapshots and approval gates to avoid repeated D1 table scans/round-trips.
+- Added denormalized `reviewer_last_observed_at` maintained by trigger, removing scheduler observation polling.
+- Reworked current human participant/model/report queries around normalized current-cycle trial rows.
+- Fixed fast-response QC denominator/numerator mismatch and cross-cycle human evidence leakage.
+- Added hot-path indexes and migration `0031_query_hotpath_compaction.sql`.
+- 249/249 tests pass; deterministic research checksum unchanged; npm audit reports zero vulnerabilities.
